@@ -1,27 +1,28 @@
 import express from 'express';
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import mongoose from 'mongoose';
 import router from './route/apiRoutes.js';
 
-dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
-mongoose.connect(process.env.MONGO_URI)
-.then(()=>{
-    console.log('Connected to MongoDB Successfully...!')
-
-    app.listen(port, ()=>{
-        console.log(`Server started on port ${port}`)
-    })
-})
-.catch(err =>{
-    console.log(`Database connection error: ${err.message}`);
-    process.exit(1);
-})
+async function main(){
+    await mongoose.connect(process.env.MONGO_URI)
+    try{
+        console.log('Connected to MongoDB Successfully...!')
+        
+        app.listen(port, ()=>{
+            console.log(`Server started on port ${port}`)
+        })
+    } catch(err) {
+        console.log(`Database connection error: ${err.message}`);
+        process.exit(1);
+    }
+}
+main()
 
 app.use('/api', router);
 
@@ -46,8 +47,7 @@ const errorHandler = (err, req, res, next)=> {
     }
 
     res.status(statusCode).json({
-        message: err.message || 'An internal server error occured',
-        stack: process.env.NODE_ENV === 'production' ? 'null': err.stack,
+        message: err.message || 'An internal server error occured'
     });
 };
 

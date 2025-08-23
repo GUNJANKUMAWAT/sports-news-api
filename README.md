@@ -117,4 +117,4 @@ project/
 
 - Validation errors return status 400 with details.
 - Duplicate key errors return status 409.
-- All other errors return status 500 (or the    appropriate status code).
+- All other errors return status 500 (or the appropriate status code).
